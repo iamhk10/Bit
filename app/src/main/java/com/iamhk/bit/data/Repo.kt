@@ -209,16 +209,53 @@ object Repo {
     }
 
     fun merge(n: BitData) = update { c ->
+        // Accounts / categories that already exist (same name) are reused instead of duplicated.
+        val accMap = HashMap<String, String>()
+        val newAccounts = ArrayList<Account>()
+        val accByName = c.accounts.associateBy { it.name.trim().lowercase() }.toMutableMap()
+        for (a in n.accounts) {
+            val hit = c.accounts.firstOrNull { it.id == a.id } ?: accByName[a.name.trim().lowercase()]
+            if (hit != null) accMap[a.id] = hit.id else {
+                newAccounts.add(a)
+                accByName[a.name.trim().lowercase()] = a
+            }
+        }
+        val catMap = HashMap<String, String>()
+        val newCats = ArrayList<Category>()
+        val catByName = c.categories.associateBy { it.name.trim().lowercase() }.toMutableMap()
+        for (k in n.categories) {
+            val hit = c.categories.firstOrNull { it.id == k.id } ?: catByName[k.name.trim().lowercase()]
+            if (hit != null) catMap[k.id] = hit.id else {
+                newCats.add(k)
+                catByName[k.name.trim().lowercase()] = k
+            }
+        }
+        fun a(id: String) = accMap[id] ?: id
+        fun an(id: String?) = id?.let { accMap[it] ?: it }
+        fun k(id: String?) = id?.let { catMap[it] ?: it }
         BitData(
-            accounts = union(c.accounts, n.accounts) { it.id },
-            categories = union(c.categories, n.categories) { it.id },
-            txns = union(c.txns, n.txns) { it.id },
-            budgets = union(c.budgets, n.budgets) { it.id },
-            loans = union(c.loans, n.loans) { it.id },
-            loanRecords = union(c.loanRecords, n.loanRecords) { it.id },
-            planned = union(c.planned, n.planned) { it.id },
+            accounts = c.accounts + newAccounts,
+            categories = c.categories + newCats,
+            txns = union(c.txns, n.txns.map { it.copy(accountId = a(it.accountId), toAccountId = an(it.toAccountId), categoryId = k(it.categoryId)) }) { it.id },
+            budgets = union(c.budgets, n.budgets.map { b -> b.copy(categoryIds = b.categoryIds.map { x -> catMap[x] ?: x }, accountIds = b.accountIds.map { x -> accMap[x] ?: x }) }) { it.id },
+            loans = union(c.loans, n.loans.map { it.copy(accountId = an(it.accountId)) }) { it.id },
+            loanRecords = union(c.loanRecords, n.loanRecords.map { it.copy(accountId = an(it.accountId)) }) { it.id },
+            planned = union(c.planned, n.planned.map { it.copy(accountId = a(it.accountId), toAccountId = an(it.toAccountId), categoryId = k(it.categoryId)) }) { it.id },
             goals = union(c.goals, n.goals) { it.id },
         )
+    }
+
+    /** Remove categories that no transaction, budget or planned payment uses. Returns how many. */
+    fun removeUnusedCategories(): Int {
+        val d = _data.value
+        val used = HashSet<String>()
+        d.txns.forEach { t -> t.categoryId?.let { used.add(it) } }
+        d.planned.forEach { p -> p.categoryId?.let { used.add(it) } }
+        d.budgets.forEach { b -> used.addAll(b.categoryIds) }
+        val keep = d.categories.filter { it.id in used }
+        val removed = d.categories.size - keep.size
+        if (removed > 0) update { it.copy(categories = keep) }
+        return removed
     }
 
     private fun <T> union(a: List<T>, b: List<T>, id: (T) -> String): List<T> {

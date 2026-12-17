@@ -167,6 +167,7 @@ private fun ScreenHost(s: Screen) {
         Screen.Goals -> GoalsScreen()
         is Screen.GoalEdit -> GoalEditScreen(s)
         Screen.Search -> SearchScreen()
+        is Screen.TypeBreakdown -> com.iamhk.bit.ui.home.TypeBreakdownScreen(s)
         Screen.About -> AboutScreen()
         is Screen.AccountDetail -> AccountDetailScreen(s)
     }
@@ -200,7 +201,7 @@ private fun FloatingBar(modifier: Modifier) {
     ) {
         Row(
             Modifier.weight(1f).height(68.dp).clip(RoundedCornerShape(34.dp))
-                .background(Color(0xFF101113)).border(1.5.dp, BitColors.Line, RoundedCornerShape(34.dp)).padding(8.dp),
+                .background(BitColors.Sheet).border(1.5.dp, BitColors.Line, RoundedCornerShape(34.dp)).padding(8.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -264,7 +265,7 @@ private fun QuickDial(open: Boolean) {
     Box(Modifier.fillMaxSize()) {
         AnimatedVisibility(open, enter = fadeIn(tween(180)), exit = fadeOut(tween(140))) {
             Box(
-                Modifier.fillMaxSize().background(Color(0xD9000000))
+                Modifier.fillMaxSize().background(if (BitColors.isDark) Color(0xD9000000) else Color(0xE6F4F5F8))
                     .pointerInput(Unit) { detectTapGestures { Nav.quickOpen = false } },
             )
         }
@@ -294,11 +295,12 @@ private fun QuickDial(open: Boolean) {
 fun MenuGlyphButton(modifier: Modifier = Modifier) {
     Box(
         modifier.size(46.dp).clip(CircleShape)
-            .background(Brush.linearGradient(listOf(Color(0xFF2B2C31), Color(0xFF141517))))
+            .background(Brush.linearGradient(if (BitColors.isDark) listOf(Color(0xFF2B2C31), Color(0xFF141517)) else listOf(Color(0xFFFFFFFF), Color(0xFFE4E6EC))))
             .border(1.5.dp, BitColors.Line, CircleShape)
             .bounceClick { Nav.menuOpen = !Nav.menuOpen },
         contentAlignment = Alignment.Center,
     ) {
+        val glyph = BitColors.Text.copy(alpha = 0.9f)
         Canvas(Modifier.size(22.dp)) {
             val s = size.width
             val g = s * 0.14f
@@ -306,8 +308,8 @@ fun MenuGlyphButton(modifier: Modifier = Modifier) {
             val r = CornerRadius(c * 0.38f)
             val sq = Size(c, c)
             drawRoundRect(BitColors.Mint, Offset(0f, 0f), sq, r)
-            drawRoundRect(Color(0xE6FFFFFF), Offset(c + g, 0f), sq, r)
-            drawRoundRect(Color(0xE6FFFFFF), Offset(0f, c + g), sq, r)
+            drawRoundRect(glyph, Offset(c + g, 0f), sq, r)
+            drawRoundRect(glyph, Offset(0f, c + g), sq, r)
             drawRoundRect(BitColors.Violet, Offset(c + g, c + g), sq, r)
         }
     }
@@ -338,7 +340,7 @@ private fun MenuPopup() {
     ) {
         Column(
             Modifier.width(250.dp).shadow(24.dp, RoundedCornerShape(28.dp))
-                .clip(RoundedCornerShape(28.dp)).background(Color(0xFF111214))
+                .clip(RoundedCornerShape(28.dp)).background(BitColors.Sheet)
                 .border(1.5.dp, BitColors.Line, RoundedCornerShape(28.dp)).padding(10.dp),
         ) {
             entries.forEach { e ->

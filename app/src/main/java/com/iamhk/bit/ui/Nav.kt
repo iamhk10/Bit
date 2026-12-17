@@ -24,6 +24,7 @@ sealed interface Screen {
     data class PlannedEdit(val id: String?) : Screen
     data object Goals : Screen
     data class GoalEdit(val id: String?) : Screen
+    data class TypeBreakdown(val type: TxType) : Screen
     data object Search : Screen
     data object About : Screen
     data class AccountDetail(val id: String) : Screen

@@ -100,7 +100,7 @@ fun AboutScreen() {
                         "Works fully offline — no internet permission",
                         "No ads, no sign-up, no tracking",
                         "Your data stays on this device",
-                        "Imports Ivy Wallet backups",
+                        "Import & export your data as a backup file",
                     ).forEach {
                         Text("•  $it", color = BitColors.Text, fontSize = 14.sp, modifier = Modifier.padding(vertical = 2.dp))
                     }

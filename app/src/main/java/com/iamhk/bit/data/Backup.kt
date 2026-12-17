@@ -29,7 +29,7 @@ object Backup {
         return String(b, Charsets.UTF_8)
     }
 
-    /** Accepts a Bit backup (.json) or an Ivy Wallet backup (.zip or .json). */
+    /** Accepts a Bit backup (.json) or a compatible budget-app backup (.zip or .json). */
     fun parse(bytes: ByteArray): ImportResult {
         return try {
             var payload = bytes
@@ -54,11 +54,11 @@ object Backup {
                     "${dec.data.accounts.size} accounts, ${dec.data.txns.size} transactions, ${dec.data.categories.size} categories",
                     dec.data, dec.prefs,
                 )
-            } else if (IvyImport.looksLikeIvy(root)) {
-                val r = IvyImport.parse(root)
-                ImportResult(true, "Ivy Wallet backup", r.summary, r.data, r.prefs)
+            } else if (BackupImport.looksLikeExternal(root)) {
+                val r = BackupImport.parse(root)
+                ImportResult(true, "Other budget app", r.summary, r.data, r.prefs)
             } else {
-                ImportResult(false, "", "This file is not a Bit or Ivy Wallet backup.", null, emptyMap())
+                ImportResult(false, "", "This file is not a supported backup (Bit .json, or a compatible .zip / .json).", null, emptyMap())
             }
         } catch (e: Exception) {
             ImportResult(false, "", "Could not read this file (${e.javaClass.simpleName}).", null, emptyMap())
