@@ -5,7 +5,7 @@ import org.json.JSONObject
 
 class Decoded(val data: BitData, val prefs: Map<String, String>)
 
-// ---- tolerant JSON readers (missing / null keys are common in Ivy backups) ----
+// ---- tolerant JSON readers (missing / null keys are common in other apps' backups) ----
 fun JSONObject.sOrNull(k: String): String? = if (!has(k) || isNull(k)) null else optString(k)
 fun JSONObject.dOr(k: String, def: Double = 0.0): Double {
     if (!has(k) || isNull(k)) return def

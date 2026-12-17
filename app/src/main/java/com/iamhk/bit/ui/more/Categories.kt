@@ -53,6 +53,9 @@ import com.iamhk.bit.ui.txn.TxnActionSheet
 import com.iamhk.bit.ui.txn.groupTxns
 import com.iamhk.bit.ui.txn.onColor
 import com.iamhk.bit.ui.txn.txnItems
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.rounded.Delete
+import com.iamhk.bit.ui.common.PillChip
 import com.iamhk.bit.util.Fmt
 import java.time.YearMonth
 
@@ -61,6 +64,8 @@ fun CategoriesScreen() {
     val data by Repo.data.collectAsState()
     var editing by remember { mutableStateOf<Category?>(null) }
     var adding by remember { mutableStateOf(false) }
+    var cleanup by remember { mutableStateOf(false) }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     val range = remember { PeriodSel.Month(YearMonth.now()).resolve() }
     val spent = remember(data) {
         Stats.byCategory(data, range.start, range.end, TxType.EXPENSE).associate { it.categoryId to it.total }
@@ -96,7 +101,26 @@ fun CategoriesScreen() {
                     Text("Uncategorised", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = BitColors.TextDim)
                 }
             }
+            item {
+                Box(Modifier.fillMaxWidth().padding(top = 14.dp), contentAlignment = Alignment.Center) {
+                    PillChip(
+                        "Remove unused categories", icon = Icons.Rounded.Delete, fg = BitColors.TextDim,
+                        borderColor = BitColors.Line, onClick = { cleanup = true },
+                    )
+                }
+            }
         }
+    }
+    if (cleanup) {
+        com.iamhk.bit.ui.common.ConfirmDialog(
+            "Remove unused categories?", "Categories that no transaction, budget or planned payment uses will be deleted. Nothing else changes.",
+            confirmLabel = "Remove",
+            onConfirm = {
+                val n = Repo.removeUnusedCategories()
+                com.iamhk.bit.ui.common.toast(ctx, if (n == 0) "Nothing to remove" else "$n categories removed")
+            },
+            onDismiss = { cleanup = false },
+        )
     }
     if (adding) CategoryEditorSheet(null, onDismiss = { adding = false })
     editing?.let { CategoryEditorSheet(it, onDismiss = { editing = null }) }

@@ -496,7 +496,7 @@ fun ColorGrid(selected: Int, onPick: (Int) -> Unit, colors: List<Int> = com.iamh
             val sel = c == selected
             Box(
                 Modifier.size(38.dp).clip(CircleShape).background(Color(c))
-                    .then(if (sel) Modifier.border(3.dp, Color.White, CircleShape) else Modifier)
+                    .then(if (sel) Modifier.border(3.dp, BitColors.Text, CircleShape) else Modifier)
                     .bounceClick { onPick(c) },
                 contentAlignment = Alignment.Center,
             ) {

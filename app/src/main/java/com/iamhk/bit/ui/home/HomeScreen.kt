@@ -137,12 +137,12 @@ fun HomeScreen() {
                     SummaryCard(
                         "Income", Icons.Rounded.FileDownload, hidden(totals.income, hideIE),
                         BitColors.MintBrush, Modifier.weight(1f),
-                    )
+                    ) { Nav.push(Screen.TypeBreakdown(com.iamhk.bit.data.TxType.INCOME)) }
                     Spacer(Modifier.width(14.dp))
                     SummaryCard(
                         "Expenses", Icons.Rounded.FileUpload, hidden(totals.expense, hideIE),
                         BitColors.SilverBrush, Modifier.weight(1f),
-                    )
+                    ) { Nav.push(Screen.TypeBreakdown(com.iamhk.bit.data.TxType.EXPENSE)) }
                 }
                 Spacer(Modifier.height(12.dp))
                 Text(
@@ -172,8 +172,8 @@ fun HomeScreen() {
 }
 
 @Composable
-private fun SummaryCard(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, amount: String, brush: Brush, modifier: Modifier) {
-    Column(modifier.clip(RoundedCornerShape(24.dp)).background(brush).padding(18.dp)) {
+private fun SummaryCard(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, amount: String, brush: Brush, modifier: Modifier, onClick: () -> Unit) {
+    Column(modifier.clip(RoundedCornerShape(24.dp)).background(brush).bounceClick(onClick = onClick).padding(18.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, null, tint = Color.Black, modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(10.dp))

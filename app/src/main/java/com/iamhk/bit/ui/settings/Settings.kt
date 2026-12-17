@@ -9,6 +9,12 @@ import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import com.iamhk.bit.ui.common.SegTabs
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -191,6 +197,30 @@ fun SettingsScreen() {
             )
         }
 
+        Group("Appearance") {
+            Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                Text("Theme", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Spacer(Modifier.height(10.dp))
+                SegTabs(listOf("AMOLED", "Light", "System"), Prefs.theme, { Prefs.theme = it; Prefs.save() })
+                Spacer(Modifier.height(18.dp))
+                Text("Accent colour", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                    BitColors.accents.forEachIndexed { i, (name, col) ->
+                        val on = Prefs.accent == i
+                        Box(
+                            Modifier.size(40.dp).clip(CircleShape).background(col)
+                                .then(if (on) Modifier.border(3.dp, BitColors.Text, CircleShape) else Modifier)
+                                .bounceClick { Prefs.accent = i; Prefs.save() },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (on) Icon(Icons.Rounded.Check, name, tint = Color.Black, modifier = Modifier.size(20.dp))
+                        }
+                    }
+                }
+            }
+        }
+
         Group("Display") {
             SwitchItem(
                 if (Prefs.hideIncExp) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
@@ -258,7 +288,7 @@ fun SettingsScreen() {
                 Lock.bypass = true
                 exportJson.launch("bit-backup-" + LocalDate.now() + ".json")
             })
-            Item(Icons.Rounded.FileDownload, "Import data", "Bit backup or Ivy Wallet backup (.json / .zip)", onClick = {
+            Item(Icons.Rounded.FileDownload, "Import data", "Bit backup or compatible budget-app backup (.json / .zip)", onClick = {
                 Lock.bypass = true
                 importer.launch(arrayOf("*/*"))
             })
@@ -372,7 +402,9 @@ private fun CurrencySheet(onDismiss: () -> Unit) {
 private fun ImportSheet(r: ImportResult, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     BitSheet(onDismiss) { close ->
-        Text("Import from " + r.source, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
+        Text("Import backup", fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
+        Text(r.source, color = BitColors.Mint, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(4.dp))
         Text(r.summary, color = BitColors.TextDim, fontSize = 15.sp)
         Spacer(Modifier.height(20.dp))
         GradientButton("Merge with current data", {

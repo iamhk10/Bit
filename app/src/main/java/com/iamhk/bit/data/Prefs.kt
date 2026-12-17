@@ -27,6 +27,8 @@ object Prefs {
     var reminderHour by mutableStateOf(21)
     var reminderMinute by mutableStateOf(0)
 
+    var theme by mutableStateOf(0) // 0 AMOLED, 1 Light, 2 System
+    var accent by mutableStateOf(0)
     var seeded by mutableStateOf(false)
     var lastAutoBackup by mutableStateOf("")
 
@@ -46,6 +48,8 @@ object Prefs {
         reminderOn = sp.getBoolean("reminderOn", false)
         reminderHour = sp.getInt("reminderHour", 21)
         reminderMinute = sp.getInt("reminderMinute", 0)
+        theme = sp.getInt("theme", 0)
+        accent = sp.getInt("accent", 0)
         seeded = sp.getBoolean("seeded", false)
         lastAutoBackup = sp.getString("lastAutoBackup", "") ?: ""
     }
@@ -66,6 +70,8 @@ object Prefs {
             .putBoolean("reminderOn", reminderOn)
             .putInt("reminderHour", reminderHour)
             .putInt("reminderMinute", reminderMinute)
+            .putInt("theme", theme)
+            .putInt("accent", accent)
             .putBoolean("seeded", seeded)
             .putString("lastAutoBackup", lastAutoBackup)
             .apply()

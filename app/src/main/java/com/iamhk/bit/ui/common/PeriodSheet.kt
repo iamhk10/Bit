@@ -51,7 +51,7 @@ fun isOverdue(ms: Long): Boolean = Tm.date(ms).isBefore(Tm.today())
 fun PeriodSheet(current: PeriodSel, onSelect: (PeriodSel) -> Unit, onDismiss: () -> Unit) {
     var year by remember { mutableStateOf((current as? PeriodSel.Month)?.ym?.year ?: Tm.today().year) }
     BitSheet(onDismiss) { close ->
-        Text("Choose period", fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
+        Text("Choose month", fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 8.dp))
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             CircleBtn(Icons.Rounded.ChevronLeft, { year -= 1 }, size = 42.dp)
             Text(

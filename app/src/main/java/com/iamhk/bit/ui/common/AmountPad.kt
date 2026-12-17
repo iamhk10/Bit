@@ -92,7 +92,7 @@ fun AmountSheet(
                     PillChip(
                         a.name, icon = BitIcons.get(a.icon),
                         bg = if (sel) Color(a.color) else Color.Transparent,
-                        fg = if (sel) Color.White else BitColors.Text,
+                        fg = if (sel) com.iamhk.bit.ui.txn.onColor(Color(a.color)) else BitColors.Text,
                         borderColor = if (sel) Color(a.color) else BitColors.Line,
                         onClick = { onAccount(a.id) },
                     )

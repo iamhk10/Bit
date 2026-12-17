@@ -3,14 +3,14 @@ package com.iamhk.bit.data
 import org.json.JSONObject
 
 /**
- * Reads an Ivy Wallet backup (.zip containing one UTF-16 .json, or the .json itself).
- * Field names follow Ivy's `IvyWalletCompleteData`: accounts, categories, transactions, budgets,
- * loans, loanRecords, plannedPaymentRules, settings, sharedPrefs, tags, tagAssociations.
+ * Reads a backup exported by a compatible budget app (.zip containing one UTF-16 .json, or the .json itself).
+ * Expected top-level keys: accounts, categories, transactions, budgets, loans, loanRecords,
+ * plannedPaymentRules, settings, sharedPrefs, tags, tagAssociations.
  */
-object IvyImport {
+object BackupImport {
     class Result(val data: BitData, val prefs: Map<String, String>, val summary: String)
 
-    fun looksLikeIvy(root: JSONObject): Boolean =
+    fun looksLikeExternal(root: JSONObject): Boolean =
         !Codec.isBit(root) && (root.has("transactions") || root.has("accounts"))
 
     private fun toMillis(v: Any?): Long? {
