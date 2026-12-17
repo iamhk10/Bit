@@ -97,7 +97,10 @@ import com.iamhk.bit.ui.lock.Lock
 import com.iamhk.bit.ui.lock.PinSetupDialog
 import com.iamhk.bit.ui.lock.PinVerifyDialog
 import com.iamhk.bit.ui.theme.BitColors
+import com.iamhk.bit.update.Updater
 import com.iamhk.bit.util.Fmt
+import kotlinx.coroutines.launch
+import androidx.compose.material.icons.rounded.SystemUpdate
 import java.io.File
 import java.time.LocalDate
 
@@ -156,6 +159,7 @@ fun SettingsScreen() {
     var backups by remember { mutableStateOf(false) }
     var wipe by remember { mutableStateOf(false) }
 
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val bioAvail = remember { Lock.biometricAvailable(ctx) }
 
     val exportJson = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
@@ -300,8 +304,24 @@ fun SettingsScreen() {
             Item(Icons.Rounded.DeleteForever, "Delete all data", "Wipe accounts, transactions and everything else", tint = BitColors.Red, onClick = { wipe = true })
         }
 
+        Group("App updates") {
+            SwitchItem(Icons.Rounded.SystemUpdate, "Check for updates", "Look for a new version when Bit opens", Prefs.autoUpdate) { Prefs.autoUpdate = it; Prefs.save() }
+            Item(
+                Icons.Rounded.Restore, "Check now", "Installed: v" + Updater.versionName(ctx),
+                onClick = {
+                    scope.launch {
+                        when (Updater.check(ctx.applicationContext)) {
+                            true -> toast(ctx, "New version found")
+                            false -> toast(ctx, "You are on the latest version")
+                            null -> toast(ctx, "Could not check — are you online?")
+                        }
+                    }
+                },
+            )
+        }
+
         Group("About") {
-            Item(Icons.Rounded.Info, "About Bit", "Version 1.0.0  ·  more apps by ΣTΣЯПITY", onClick = { Nav.push(Screen.About) })
+            Item(Icons.Rounded.Info, "About Bit", "Version " + Updater.versionName(ctx) + "  ·  more apps by ΣTΣЯПITY", onClick = { Nav.push(Screen.About) })
         }
         Text(
             data.txns.size.toString() + " transactions  ·  " + data.accounts.size + " accounts",

@@ -43,6 +43,7 @@ import com.iamhk.bit.ui.common.navBarBottom
 import com.iamhk.bit.ui.common.toast
 import com.iamhk.bit.ui.lock.Lock
 import com.iamhk.bit.ui.theme.BitColors
+import kotlinx.coroutines.launch
 
 private data class MoreApp(val name: String, val desc: String, val repo: String, val hasRelease: Boolean, val color: Color)
 
@@ -70,6 +71,7 @@ private fun open(ctx: android.content.Context, url: String) {
 @Composable
 fun AboutScreen() {
     val ctx = LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     ScreenFrame("About", { Nav.pop() }) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
             Column(Modifier.fillMaxWidth().padding(vertical = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -84,7 +86,7 @@ fun AboutScreen() {
                 Text("Bit", fontSize = 34.sp, fontWeight = FontWeight.Bold)
                 Text("Every bit counts.", color = BitColors.TextDim, fontSize = 15.sp)
                 Spacer(Modifier.height(10.dp))
-                PillChip("Version 1.0.0", borderColor = BitColors.Line, fg = BitColors.TextDim)
+                PillChip("Version " + com.iamhk.bit.update.Updater.versionName(ctx), borderColor = BitColors.Line, fg = BitColors.TextDim)
             }
 
             BitCard(Modifier.fillMaxWidth()) {
@@ -97,7 +99,7 @@ fun AboutScreen() {
                     )
                     Spacer(Modifier.height(12.dp))
                     listOf(
-                        "Works fully offline — no internet permission",
+                        "Works fully offline — internet is used only to check for updates",
                         "No ads, no sign-up, no tracking",
                         "Your data stays on this device",
                         "Import & export your data as a backup file",
@@ -120,7 +122,15 @@ fun AboutScreen() {
             Spacer(Modifier.height(14.dp))
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PillChip("Check for updates", icon = Icons.Rounded.SystemUpdate, borderColor = BitColors.Line, onClick = { open(ctx, "https://github.com/iamhk10/Bit/releases/latest") })
+                PillChip("Check for updates", icon = Icons.Rounded.SystemUpdate, borderColor = BitColors.Line, onClick = {
+                    scope.launch {
+                        when (com.iamhk.bit.update.Updater.check(ctx.applicationContext)) {
+                            true -> Nav.pop()
+                            false -> toast(ctx, "You are on the latest version")
+                            null -> toast(ctx, "Could not check — are you online?")
+                        }
+                    }
+                })
                 PillChip("Source", icon = Icons.Rounded.Code, borderColor = BitColors.Line, onClick = { open(ctx, "https://github.com/iamhk10/Bit") })
             }
             Spacer(Modifier.height(20.dp))

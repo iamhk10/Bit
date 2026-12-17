@@ -12,8 +12,22 @@ android {
         applicationId = "com.iamhk.bit"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        // CI passes -PbitBuild=<run number>; it matches the release tag v1.0.<run number>.
+        val build = (project.findProperty("bitBuild") as String?)?.toIntOrNull() ?: 1
+        versionCode = build
+        versionName = "1.0.$build"
+    }
+
+    signingConfigs {
+        create("bit") {
+            val f = System.getenv("BIT_KEYSTORE_FILE")
+            if (f != null) {
+                storeFile = file(f)
+                storePassword = System.getenv("BIT_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("BIT_KEY_ALIAS")
+                keyPassword = System.getenv("BIT_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -21,8 +35,8 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Signed with the debug key so the APK installs directly (no keystore needed).
-            signingConfig = signingConfigs.getByName("debug")
+            // Fixed key (from CI secrets) keeps the signature identical across builds, so updates install over old versions.
+            signingConfig = if (System.getenv("BIT_KEYSTORE_FILE") != null) signingConfigs.getByName("bit") else signingConfigs.getByName("debug")
         }
     }
 
