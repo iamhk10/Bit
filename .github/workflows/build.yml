@@ -24,6 +24,18 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Prepare signing key (from repository secrets)
+        env:
+          KEYSTORE_B64: ${{ secrets.BIT_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/bit-signing.jks"
+            echo "BIT_KEYSTORE_FILE=$RUNNER_TEMP/bit-signing.jks" >> "$GITHUB_ENV"
+            echo "BIT_KEYSTORE_PASSWORD=${{ secrets.BIT_KEYSTORE_PASSWORD }}" >> "$GITHUB_ENV"
+            echo "BIT_KEY_ALIAS=bit" >> "$GITHUB_ENV"
+            echo "BIT_KEY_PASSWORD=${{ secrets.BIT_KEYSTORE_PASSWORD }}" >> "$GITHUB_ENV"
+          fi
+
       - name: Build release APK
         run: gradle --no-daemon assembleRelease
 

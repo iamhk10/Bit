@@ -16,13 +16,25 @@ android {
         versionName = "1.0.0"
     }
 
+    signingConfigs {
+        create("bit") {
+            val f = System.getenv("BIT_KEYSTORE_FILE")
+            if (f != null) {
+                storeFile = file(f)
+                storePassword = System.getenv("BIT_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("BIT_KEY_ALIAS")
+                keyPassword = System.getenv("BIT_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Signed with the debug key so the APK installs directly (no keystore needed).
-            signingConfig = signingConfigs.getByName("debug")
+            // Fixed key (from CI secrets) keeps the signature identical across builds, so updates install over old versions.
+            signingConfig = if (System.getenv("BIT_KEYSTORE_FILE") != null) signingConfigs.getByName("bit") else signingConfigs.getByName("debug")
         }
     }
 
