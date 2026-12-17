@@ -133,6 +133,7 @@ fun BitRoot() {
         }
 
         if (Lock.locked) LockScreen()
+        com.iamhk.bit.ui.update.UpdateHost()
     }
 }
 

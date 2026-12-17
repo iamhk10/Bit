@@ -12,8 +12,10 @@ android {
         applicationId = "com.iamhk.bit"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        // CI passes -PbitBuild=<run number>; it matches the release tag v1.0.<run number>.
+        val build = (project.findProperty("bitBuild") as String?)?.toIntOrNull() ?: 1
+        versionCode = build
+        versionName = "1.0.$build"
     }
 
     signingConfigs {

@@ -12,7 +12,8 @@
 - Settings: name, currency, hide income/expense, hide balance, PIN + fingerprint lock, secure screen, daily reminder
 - Backup & restore (JSON), automatic daily backups, import from compatible budget-app backups (`.zip` / `.json`), merge or replace
 - Launcher shortcuts for adding expense / income / transfer
-- No internet permission, no ads, no account
+- Works offline (internet only for in-app update checks), no ads, no account
+- In-app updates: a pop-up appears when a new release is out and installs over the old app
 
 ## Build
 The project is built by GitHub Actions (`.github/workflows/build.yml`): every push produces a `Bit.apk` artifact, and pushes to `main` publish a release.
