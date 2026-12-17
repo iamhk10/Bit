@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="add_expense"
+        android:enabled="true"
+        android:icon="@drawable/ic_stat_bit"
+        android:shortcutShortLabel="@string/sc_expense"
+        android:shortcutLongLabel="@string/sc_expense">
+        <intent
+            android:action="com.iamhk.bit.ADD_EXPENSE"
+            android:targetClass="com.iamhk.bit.MainActivity"
+            android:targetPackage="com.iamhk.bit" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="add_income"
+        android:enabled="true"
+        android:icon="@drawable/ic_stat_bit"
+        android:shortcutShortLabel="@string/sc_income"
+        android:shortcutLongLabel="@string/sc_income">
+        <intent
+            android:action="com.iamhk.bit.ADD_INCOME"
+            android:targetClass="com.iamhk.bit.MainActivity"
+            android:targetPackage="com.iamhk.bit" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="add_transfer"
+        android:enabled="true"
+        android:icon="@drawable/ic_stat_bit"
+        android:shortcutShortLabel="@string/sc_transfer"
+        android:shortcutLongLabel="@string/sc_transfer">
+        <intent
+            android:action="com.iamhk.bit.ADD_TRANSFER"
+            android:targetClass="com.iamhk.bit.MainActivity"
+            android:targetPackage="com.iamhk.bit" />
+    </shortcut>
+</shortcuts>
