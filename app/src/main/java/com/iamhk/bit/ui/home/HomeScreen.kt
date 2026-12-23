@@ -21,6 +21,7 @@ import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.FileUpload
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.ReceiptLong
@@ -156,6 +157,7 @@ fun HomeScreen() {
         val ym = (period as? PeriodSel.Month)?.ym
         if (ym != null && ym == YearMonth.now() && totals.expense > 0 && !hideIE) {
             item { InsightsCard(data, range, totals) }
+            item { TipsCard(data) }
         }
         item { UpcomingCard(data) }
         item {
@@ -215,6 +217,15 @@ private fun InsightsCard(data: BitData, range: Range, totals: Totals) {
                 Stat("Avg / day", Fmt.grouped(avg, 0), Modifier.weight(1f))
                 Stat("Projected", Fmt.grouped(projected, 0), Modifier.weight(1f))
             }
+            if (Prefs.dailyLimit > 0) {
+                Spacer(Modifier.height(12.dp))
+                val left = Prefs.dailyLimit - spentToday
+                Text(
+                    if (left >= 0) "Left for today: " + Fmt.grouped(left, 0) + " " + Prefs.currency
+                    else "Over today's limit by " + Fmt.grouped(-left, 0) + " " + Prefs.currency,
+                    color = if (left >= 0) BitColors.Text else BitColors.Red, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                )
+            }
             Spacer(Modifier.height(12.dp))
             Text(
                 "$noSpend no-spend ${if (noSpend == 1) "day" else "days"} so far",
@@ -249,6 +260,24 @@ private fun UpcomingCard(data: BitData) {
                     Spacer(Modifier.width(10.dp))
                     PillChip("Pay", bg = BitColors.Mint, fg = Color.Black, onClick = { Repo.payPlanned(p.id) })
                 }
+            }
+        }
+    }
+}
+
+@Composable
+fun TipsCard(data: BitData) {
+    val tips = remember(data) { com.iamhk.bit.util.Tips.forMonth(data) }
+    BitCard(Modifier.padding(horizontal = 20.dp, vertical = 6.dp).fillMaxWidth()) {
+        Column(Modifier.padding(18.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Lightbulb, null, tint = BitColors.Gold, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.width(10.dp))
+                Text("Saving tips", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            }
+            tips.forEach {
+                Spacer(Modifier.height(10.dp))
+                Text(it, color = BitColors.TextDim, fontSize = 14.sp, lineHeight = 20.sp)
             }
         }
     }

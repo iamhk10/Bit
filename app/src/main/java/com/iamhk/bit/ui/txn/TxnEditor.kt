@@ -34,6 +34,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Label
 import androidx.compose.material.icons.rounded.Notes
 import androidx.compose.material.icons.rounded.SwapVert
@@ -55,6 +56,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import kotlinx.coroutines.delay
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -131,6 +134,35 @@ fun TxnEditor(s: Screen.TxnEdit) {
     var showTags by remember { mutableStateOf(false) }
     var showNewAcc by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
+
+    // Guided add: amount -> category -> title (keyboard opens by itself).
+    var guide by remember { mutableStateOf(existing == null) }
+    var afterAmount by remember { mutableStateOf(0) }
+    var focusTitle by remember { mutableStateOf(0) }
+    val titleFr = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+
+    LaunchedEffect(afterAmount) {
+        if (afterAmount > 0 && guide) {
+            delay(250)
+            if (type == TxType.TRANSFER || catId != null) {
+                guide = false
+                focusTitle++
+            } else {
+                showCat = true
+            }
+        }
+    }
+    LaunchedEffect(focusTitle) {
+        if (focusTitle > 0) {
+            delay(300)
+            try {
+                titleFr.requestFocus()
+                keyboard?.show()
+            } catch (e: Exception) {
+            }
+        }
+    }
 
     LaunchedEffect(type, accId) {
         if (type == TxType.TRANSFER && (toAccId == null || toAccId == accId)) {
@@ -212,7 +244,7 @@ fun TxnEditor(s: Screen.TxnEdit) {
                     value = title, onValueChange = { title = it }, singleLine = true,
                     textStyle = TextStyle(color = BitColors.Text, fontFamily = BitSerif, fontSize = 32.sp, fontWeight = FontWeight.Bold),
                     cursorBrush = SolidColor(accent),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().focusRequester(titleFr),
                     decorationBox = { inner ->
                         Column {
                             Box {
@@ -234,25 +266,33 @@ fun TxnEditor(s: Screen.TxnEdit) {
                     },
                 )
 
-                // quick fill from recent items
-                if (existing == null && title.isEmpty()) {
-                    val recent = remember(data.txns.size, type) {
+                // title suggestions: earlier titles, filtered as you type (same category first)
+                if (existing == null) {
+                    val q = title.trim().lowercase()
+                    val suggestions = remember(data.txns.size, type, catId, q) {
                         data.txns.asSequence().filter { it.type == type && it.title.isNotBlank() }
-                            .sortedByDescending { it.date }.distinctBy { it.title.lowercase() }.take(8).toList()
+                            .groupBy { it.title.trim().lowercase() }
+                            .filter { q.isEmpty() || (it.key.contains(q) && it.key != q) }
+                            .map { (_, v) ->
+                                val last = v.maxByOrNull { it.date }!!
+                                val score = (if (catId != null && v.any { it.categoryId == catId }) 1000 else 0) +
+                                    (if (q.isNotEmpty() && v.first().title.trim().lowercase().startsWith(q)) 500 else 0) + v.size
+                                score to last
+                            }
+                            .sortedByDescending { it.first }.take(10).map { it.second }.toList()
                     }
-                    if (recent.isNotEmpty()) {
+                    if (suggestions.isNotEmpty()) {
                         Spacer(Modifier.height(14.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(recent, key = { it.id }) { r ->
+                            items(suggestions, key = { it.id }) { r ->
                                 PillChip(
                                     r.title, icon = Icons.Rounded.Bolt, fg = BitColors.TextDim, borderColor = BitColors.Line,
                                     onClick = {
                                         title = r.title
-                                        catId = r.categoryId
-                                        accId = r.accountId
+                                        if (catId == null) catId = r.categoryId
+                                        if (tags.isEmpty()) tags = r.tags
+                                        if (amount <= 0.0) amount = r.amount
                                         if (r.type == TxType.TRANSFER) toAccId = r.toAccountId
-                                        tags = r.tags
-                                        amount = r.amount
                                     },
                                 )
                             }
@@ -282,6 +322,26 @@ fun TxnEditor(s: Screen.TxnEdit) {
                         }
                     }
                     Spacer(Modifier.height(22.dp))
+                }
+
+                if (type != TxType.TRANSFER) {
+                    val tips = remember(data, type, catId, amount) { com.iamhk.bit.util.Tips.forDraft(data, type, catId, amount) }
+                    if (tips.isNotEmpty()) {
+                        Column(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(BitColors.Card).padding(16.dp),
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Rounded.Lightbulb, null, tint = BitColors.Gold, modifier = Modifier.size(20.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text(if (type == TxType.EXPENSE) "Spend smart" else "Save smart", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            }
+                            tips.forEach {
+                                Spacer(Modifier.height(8.dp))
+                                Text(it, color = BitColors.TextDim, fontSize = 13.sp, lineHeight = 19.sp)
+                            }
+                        }
+                        Spacer(Modifier.height(14.dp))
+                    }
                 }
 
                 if (descOpen) {
@@ -378,11 +438,17 @@ fun TxnEditor(s: Screen.TxnEdit) {
     if (showAmount) {
         AmountSheet(
             initial = amount, accounts = data.accounts, selectedAccountId = accId, onAccount = { accId = it },
-            onDone = { amount = it }, onDismiss = { showAmount = false },
+            onDone = { amount = it; if (it > 0) afterAmount++ }, onDismiss = { showAmount = false },
         )
     }
     if (showCat) {
-        CategorySheet(data.categories, catId, { catId = it }, { showCat = false })
+        CategorySheet(data.categories, catId, { catId = it }, {
+            showCat = false
+            if (guide) {
+                guide = false
+                focusTitle++
+            }
+        })
     }
     if (showTags) {
         val all = remember(data.txns.size) {
