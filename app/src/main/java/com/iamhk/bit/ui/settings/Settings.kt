@@ -47,6 +47,7 @@ import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Numbers
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Restore
+import androidx.compose.material.icons.rounded.Savings
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Security
@@ -150,6 +151,7 @@ fun SettingsScreen() {
     val data by Repo.data.collectAsState()
 
     var namePrompt by remember { mutableStateOf(false) }
+    var limitPrompt by remember { mutableStateOf(false) }
     var currencySheet by remember { mutableStateOf(false) }
     var setupPin by remember { mutableStateOf(false) }
     var disableVerify by remember { mutableStateOf(false) }
@@ -235,6 +237,14 @@ fun SettingsScreen() {
             SwitchItem(
                 Icons.Rounded.SwapHoriz, "Transfers as income/expense", "Count account transfers in totals", Prefs.transfersAsIncExp,
             ) { Prefs.transfersAsIncExp = it; Prefs.save() }
+        }
+
+        Group("Spending control") {
+            Item(
+                Icons.Rounded.Savings, "Daily spending limit",
+                if (Prefs.dailyLimit > 0) Fmt.money(Prefs.dailyLimit) + " a day" else "Off — tap to set a limit",
+                onClick = { limitPrompt = true },
+            )
         }
 
         Group("Security") {
@@ -333,6 +343,14 @@ fun SettingsScreen() {
     // ---------------------------------------------------------------- dialogs
     if (namePrompt) {
         PromptDialog("Your name", Prefs.name, "Name", onDone = { Prefs.name = it; Prefs.save() }, onDismiss = { namePrompt = false })
+    }
+    if (limitPrompt) {
+        PromptDialog(
+            "Daily spending limit", if (Prefs.dailyLimit > 0) Fmt.plain(Prefs.dailyLimit) else "", "Amount per day (0 = off)",
+            keyboardType = KeyboardType.Decimal,
+            onDone = { Prefs.dailyLimit = (it.toDoubleOrNull() ?: 0.0).coerceAtLeast(0.0); Prefs.save() },
+            onDismiss = { limitPrompt = false },
+        )
     }
     if (currencySheet) CurrencySheet { currencySheet = false }
 
