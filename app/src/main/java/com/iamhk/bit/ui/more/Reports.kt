@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -173,6 +174,7 @@ fun ReportsScreen() {
     val range = remember(period) { period.resolve() }
     var mode by remember { mutableStateOf(0) }
     var showPeriod by remember { mutableStateOf(false) }
+    var showShare by remember { mutableStateOf(false) }
     var actionTxn by remember { mutableStateOf<Txn?>(null) }
     val type = if (mode == 0) TxType.EXPENSE else TxType.INCOME
 
@@ -205,7 +207,10 @@ fun ReportsScreen() {
         list
     }
 
-    ScreenFrame("Reports", { Nav.pop() }) {
+    ScreenFrame(
+        "Reports", { Nav.pop() },
+        actions = { com.iamhk.bit.ui.common.CircleBtn(Icons.Rounded.Share, { showShare = true }) },
+    ) {
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 40.dp + navBarBottom())) {
             item {
                 Row(
@@ -333,5 +338,6 @@ fun ReportsScreen() {
         }
     }
     if (showPeriod) PeriodSheet(period, { UiState.reportPeriod = it }, { showPeriod = false })
+    if (showShare) ReportShareSheet(endYm) { showShare = false }
     actionTxn?.let { TxnActionSheet(it) { actionTxn = null } }
 }
